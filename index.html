@@ -1,0 +1,1372 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kotlin Coroutines — Maîtrisez l'asynchrone</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-void: #010c04;
+    --bg-deep: #030f06;
+    --bg-surface: #071a0a;
+    --bg-card: #0b2210;
+    --bg-card-hover: #0f2e16;
+    --accent-primary: #00e676;
+    --accent-secondary: #69f0ae;
+    --accent-dim: #1b5e20;
+    --accent-glow: rgba(0, 230, 118, 0.15);
+    --accent-glow-strong: rgba(0, 230, 118, 0.3);
+    --text-primary: #e8f5e9;
+    --text-secondary: #a5d6a7;
+    --text-muted: #4caf50;
+    --text-dim: #2e7d32;
+    --border: rgba(0, 230, 118, 0.12);
+    --border-bright: rgba(0, 230, 118, 0.35);
+    --font-code: 'JetBrains Mono', monospace;
+    --font-body: 'Space Grotesk', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--bg-void);
+    color: var(--text-primary);
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* GRID BACKGROUND */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,230,118,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,230,118,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0;
+    width: 100%;
+    z-index: 100;
+    background: rgba(1, 12, 4, 0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 60px;
+  }
+
+  .nav-logo {
+    font-family: var(--font-code);
+    font-size: 1rem;
+    color: var(--accent-primary);
+    letter-spacing: 0.1em;
+    font-weight: 700;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 2rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 0.875rem;
+    font-weight: 500;
+    transition: color 0.2s;
+    letter-spacing: 0.05em;
+  }
+
+  .nav-links a:hover { color: var(--accent-primary); }
+
+  .nav-cta {
+    background: transparent;
+    border: 1px solid var(--accent-primary);
+    color: var(--accent-primary) !important;
+    padding: 6px 16px;
+    border-radius: 4px;
+    transition: background 0.2s !important;
+  }
+  .nav-cta:hover { background: var(--accent-glow) !important; }
+
+  /* SECTIONS */
+  section { position: relative; z-index: 1; }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 100px 2rem 60px;
+    text-align: center;
+  }
+
+  .hero-inner { max-width: 800px; }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--accent-glow);
+    border: 1px solid var(--border-bright);
+    border-radius: 999px;
+    padding: 6px 16px;
+    font-family: var(--font-code);
+    font-size: 0.75rem;
+    color: var(--accent-secondary);
+    margin-bottom: 2rem;
+    letter-spacing: 0.1em;
+    animation: fadeIn 0.6s ease both;
+  }
+
+  .hero-badge::before {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent-primary);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(1.3); }
+  }
+
+  h1 {
+    font-size: clamp(2.5rem, 6vw, 5rem);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin-bottom: 1.5rem;
+    animation: fadeUp 0.7s 0.1s ease both;
+  }
+
+  .hero h1 span { color: var(--accent-primary); }
+
+  .hero-desc {
+    font-size: 1.125rem;
+    color: var(--text-secondary);
+    max-width: 560px;
+    margin: 0 auto 2.5rem;
+    font-weight: 300;
+    animation: fadeUp 0.7s 0.2s ease both;
+  }
+
+  .hero-buttons {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    animation: fadeUp 0.7s 0.3s ease both;
+  }
+
+  .btn-primary {
+    background: var(--accent-primary);
+    color: var(--bg-void);
+    border: none;
+    padding: 14px 32px;
+    border-radius: 6px;
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    transition: transform 0.15s, box-shadow 0.15s;
+    letter-spacing: 0.05em;
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 32px rgba(0,230,118,0.35);
+  }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--text-primary);
+    border: 1px solid var(--border-bright);
+    padding: 14px 32px;
+    border-radius: 6px;
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    transition: background 0.15s, border-color 0.15s;
+    letter-spacing: 0.05em;
+  }
+  .btn-secondary:hover {
+    background: var(--accent-glow);
+    border-color: var(--accent-primary);
+  }
+
+  .hero-scroll {
+    margin-top: 4rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-dim);
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    animation: fadeIn 1.5s 0.8s ease both;
+  }
+
+  .hero-scroll::after {
+    content: '';
+    width: 1px;
+    height: 40px;
+    background: linear-gradient(to bottom, var(--accent-dim), transparent);
+    animation: scrollLine 2s ease-in-out infinite;
+  }
+
+  @keyframes scrollLine {
+    0% { transform: scaleY(0); transform-origin: top; }
+    50% { transform: scaleY(1); transform-origin: top; }
+    51% { transform: scaleY(1); transform-origin: bottom; }
+    100% { transform: scaleY(0); transform-origin: bottom; }
+  }
+
+  /* STATS */
+  .stats-bar {
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-deep);
+    padding: 2rem;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+    text-align: center;
+  }
+
+  .stat-item { padding: 1rem; }
+
+  .stat-number {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--accent-primary);
+    font-family: var(--font-code);
+    display: block;
+  }
+
+  .stat-label {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  /* SECTIONS COMMUNES */
+  .section-header {
+    text-align: center;
+    margin-bottom: 4rem;
+  }
+
+  .section-tag {
+    display: inline-block;
+    font-family: var(--font-code);
+    font-size: 0.7rem;
+    color: var(--accent-primary);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    border-left: 2px solid var(--accent-primary);
+    padding-left: 12px;
+  }
+
+  .section-header h2 {
+    font-size: clamp(1.8rem, 4vw, 3rem);
+    font-weight: 700;
+    color: var(--text-primary);
+    letter-spacing: -0.02em;
+  }
+
+  .section-header p {
+    color: var(--text-secondary);
+    max-width: 520px;
+    margin: 1rem auto 0;
+    font-weight: 300;
+  }
+
+  /* CONCEPTS SECTION */
+  .concepts { padding: 6rem 2rem; max-width: 1200px; margin: 0 auto; }
+
+  .concepts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .concept-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.75rem;
+    transition: border-color 0.2s, transform 0.2s, background 0.2s;
+    cursor: default;
+  }
+
+  .concept-card:hover {
+    border-color: var(--border-bright);
+    background: var(--bg-card-hover);
+    transform: translateY(-4px);
+  }
+
+  .concept-icon {
+    font-family: var(--font-code);
+    font-size: 1.5rem;
+    color: var(--accent-primary);
+    margin-bottom: 1rem;
+    display: block;
+  }
+
+  .concept-card h3 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    color: var(--text-primary);
+  }
+
+  .concept-card p {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    font-weight: 300;
+  }
+
+  .concept-tag {
+    display: inline-block;
+    margin-top: 1rem;
+    font-family: var(--font-code);
+    font-size: 0.7rem;
+    background: var(--accent-glow);
+    color: var(--accent-secondary);
+    border: 1px solid var(--border-bright);
+    border-radius: 3px;
+    padding: 3px 8px;
+    letter-spacing: 0.05em;
+  }
+
+  /* CODE SECTIONS */
+  .code-section { padding: 6rem 2rem; background: var(--bg-deep); }
+
+  .code-section-inner { max-width: 1100px; margin: 0 auto; }
+
+  .code-lesson {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    align-items: start;
+    margin-bottom: 5rem;
+  }
+
+  .code-lesson.reverse { direction: rtl; }
+  .code-lesson.reverse > * { direction: ltr; }
+
+  .lesson-content h3 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 0.75rem;
+    color: var(--text-primary);
+  }
+
+  .lesson-content p {
+    color: var(--text-secondary);
+    font-weight: 300;
+    margin-bottom: 1.25rem;
+    font-size: 0.9375rem;
+  }
+
+  .lesson-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 1rem;
+  }
+
+  .step-num {
+    width: 24px;
+    height: 24px;
+    border: 1px solid var(--border-bright);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-code);
+    font-size: 0.7rem;
+    color: var(--accent-primary);
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .lesson-step p {
+    margin: 0;
+    font-size: 0.875rem;
+  }
+
+  /* CODE BLOCK */
+  .code-block {
+    background: #020d04;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    font-family: var(--font-code);
+    font-size: 0.8rem;
+  }
+
+  .code-header {
+    background: var(--bg-card);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .code-filename {
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+  }
+
+  .code-dots { display: flex; gap: 6px; }
+
+  .code-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+  }
+
+  .dot-red { background: #ff5f57; }
+  .dot-yellow { background: #febc2e; }
+  .dot-green { background: #28c840; }
+
+  .code-body {
+    padding: 1.25rem 1.5rem;
+    overflow-x: auto;
+    line-height: 1.8;
+  }
+
+  .code-body pre { white-space: pre; }
+
+  /* Syntax highlighting */
+  .kw { color: #cf6679; }          /* keywords */
+  .fn { color: #82aaff; }          /* functions */
+  .str { color: #c3e88d; }         /* strings */
+  .num { color: #f78c6c; }         /* numbers */
+  .cm { color: #546e7a; font-style: italic; }  /* comments */
+  .tp { color: #ffcb6b; }          /* types */
+  .id { color: #80cbc4; }          /* identifiers */
+  .op { color: var(--accent-primary); } /* operators / coroutine keywords */
+
+  /* ROADMAP */
+  .roadmap { padding: 6rem 2rem; max-width: 900px; margin: 0 auto; }
+
+  .roadmap-track {
+    position: relative;
+    padding-left: 3rem;
+  }
+
+  .roadmap-track::before {
+    content: '';
+    position: absolute;
+    left: 11px;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: linear-gradient(to bottom, var(--accent-primary), var(--accent-dim), transparent);
+  }
+
+  .roadmap-item {
+    position: relative;
+    margin-bottom: 2.5rem;
+  }
+
+  .roadmap-dot {
+    position: absolute;
+    left: -2.35rem;
+    top: 6px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 2px solid var(--accent-primary);
+    background: var(--bg-void);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .roadmap-dot.done { background: var(--accent-primary); }
+
+  .roadmap-dot span {
+    font-family: var(--font-code);
+    font-size: 0.6rem;
+    color: var(--bg-void);
+    font-weight: 700;
+  }
+
+  .roadmap-item h4 {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+  }
+
+  .roadmap-level {
+    font-family: var(--font-code);
+    font-size: 0.7rem;
+    color: var(--accent-primary);
+    letter-spacing: 0.1em;
+    margin-bottom: 6px;
+    display: block;
+  }
+
+  .roadmap-item p {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    font-weight: 300;
+  }
+
+  .roadmap-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+  }
+
+  .roadmap-tag {
+    font-family: var(--font-code);
+    font-size: 0.65rem;
+    padding: 3px 8px;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    color: var(--text-muted);
+    letter-spacing: 0.05em;
+  }
+
+  /* CHEATSHEET */
+  .cheatsheet { padding: 6rem 2rem; background: var(--bg-deep); }
+  .cheatsheet-inner { max-width: 1100px; margin: 0 auto; }
+
+  .cheatsheet-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .cheat-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .cheat-card-header {
+    padding: 12px 16px;
+    background: rgba(0, 230, 118, 0.06);
+    border-bottom: 1px solid var(--border);
+    font-family: var(--font-code);
+    font-size: 0.75rem;
+    color: var(--accent-primary);
+    letter-spacing: 0.1em;
+  }
+
+  .cheat-card pre {
+    padding: 1rem 1.25rem;
+    font-family: var(--font-code);
+    font-size: 0.75rem;
+    line-height: 1.9;
+    overflow-x: auto;
+    white-space: pre;
+    color: var(--text-primary);
+  }
+
+  /* FAQ */
+  .faq { padding: 6rem 2rem; max-width: 760px; margin: 0 auto; }
+
+  .faq-item {
+    border-bottom: 1px solid var(--border);
+    padding: 1.5rem 0;
+  }
+
+  .faq-q {
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--text-primary);
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    user-select: none;
+  }
+
+  .faq-q::after {
+    content: '+';
+    font-size: 1.4rem;
+    color: var(--accent-primary);
+    font-weight: 300;
+    flex-shrink: 0;
+    transition: transform 0.2s;
+  }
+
+  .faq-item.open .faq-q::after { transform: rotate(45deg); }
+
+  .faq-a {
+    display: none;
+    padding-top: 1rem;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    font-weight: 300;
+    line-height: 1.8;
+  }
+
+  .faq-item.open .faq-a { display: block; }
+
+  .faq-a code {
+    font-family: var(--font-code);
+    background: var(--accent-glow);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 2px 6px;
+    font-size: 0.85em;
+    color: var(--accent-secondary);
+  }
+
+  /* CTA */
+  .cta-section {
+    padding: 8rem 2rem;
+    text-align: center;
+    position: relative;
+  }
+
+  .cta-section::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 600px;
+    height: 300px;
+    background: radial-gradient(ellipse at center, rgba(0,230,118,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .cta-section h2 {
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 700;
+    margin-bottom: 1rem;
+    letter-spacing: -0.02em;
+  }
+
+  .cta-section h2 span { color: var(--accent-primary); }
+
+  .cta-section p {
+    color: var(--text-secondary);
+    max-width: 480px;
+    margin: 0 auto 2.5rem;
+    font-weight: 300;
+  }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.8rem;
+    color: var(--text-dim);
+    position: relative;
+    z-index: 1;
+  }
+
+  .footer-logo {
+    font-family: var(--font-code);
+    color: var(--accent-primary);
+    font-size: 0.9rem;
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    .stats-bar { grid-template-columns: repeat(2, 1fr); }
+    .code-lesson { grid-template-columns: 1fr; }
+    .code-lesson.reverse { direction: ltr; }
+    .nav-links { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">kotlin.coroutines</div>
+  <ul class="nav-links">
+    <li><a href="#concepts">Concepts</a></li>
+    <li><a href="#exemples">Exemples</a></li>
+    <li><a href="#roadmap">Roadmap</a></li>
+    <li><a href="#cheatsheet">Cheatsheet</a></li>
+    <li><a href="#faq">FAQ</a></li>
+    <li><a href="https://kotlinlang.org/docs/coroutines-overview.html" class="nav-cta">Docs officielles</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">KOTLIN COROUTINES — GUIDE COMPLET</div>
+    <h1>Maîtrisez le code<br><span>asynchrone</span> en Kotlin</h1>
+    <p class="hero-desc">
+      Des threads au flow réactif : apprenez les coroutines de zéro jusqu'au niveau expert avec des exemples concrets et une roadmap structurée.
+    </p>
+    <div class="hero-buttons">
+      <a href="#concepts" class="btn-primary">Commencer l'apprentissage</a>
+      <a href="#cheatsheet" class="btn-secondary">Voir la cheatsheet</a>
+    </div>
+    <div class="hero-scroll">SCROLL</div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-bar">
+  <div class="stat-item">
+    <span class="stat-number">100×</span>
+    <span class="stat-label">plus légères qu'un thread</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-number">5</span>
+    <span class="stat-label">dispatchers clés</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-number">0</span>
+    <span class="stat-label">callback hell</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-number">∞</span>
+    <span class="stat-label">coroutines simultanées</span>
+  </div>
+</div>
+
+<!-- CONCEPTS -->
+<section id="concepts">
+  <div class="concepts" >
+    <div class="section-header">
+      <span class="section-tag">// Fondations</span>
+      <h2>Les 8 concepts fondamentaux</h2>
+      <p>Comprendre ces piliers est la clé pour tout le reste. Prenez le temps de les assimiler avant de coder.</p>
+    </div>
+    <div class="concepts-grid">
+
+      <div class="concept-card">
+        <span class="concept-icon">suspend</span>
+        <h3>Fonction suspend</h3>
+        <p>Le mot-clé <code style="color:var(--accent-secondary);background:var(--accent-glow);padding:2px 6px;border-radius:3px;font-size:0.85em">suspend</code> marque une fonction pouvant être suspendue sans bloquer le thread. Elle ne peut être appelée que depuis une autre fonction suspend ou une coroutine.</p>
+        <span class="concept-tag">NIVEAU DÉBUTANT</span>
+      </div>
+
+      <div class="concept-card">
+        <span class="concept-icon">CoroutineScope</span>
+        <h3>CoroutineScope</h3>
+        <p>Le scope définit la durée de vie d'un groupe de coroutines. Toute coroutine est liée à un scope. Si le scope est annulé, toutes ses coroutines enfants le sont automatiquement.</p>
+        <span class="concept-tag">NIVEAU DÉBUTANT</span>
+      </div>
+
+      <div class="concept-card">
+        <span class="concept-icon">launch / async</span>
+        <h3>Builders : launch & async</h3>
+        <p><code style="color:var(--accent-secondary);background:var(--accent-glow);padding:2px 6px;border-radius:3px;font-size:0.85em">launch</code> démarre une coroutine sans résultat (fire & forget). <code style="color:var(--accent-secondary);background:var(--accent-glow);padding:2px 6px;border-radius:3px;font-size:0.85em">async</code> retourne un <code style="color:var(--accent-secondary);background:var(--accent-glow);padding:2px 6px;border-radius:3px;font-size:0.85em">Deferred</code> qu'on attend avec <code style="color:var(--accent-secondary);background:var(--accent-glow);padding:2px 6px;border-radius:3px;font-size:0.85em">await()</code> pour récupérer le résultat.</p>
+        <span class="concept-tag">NIVEAU DÉBUTANT</span>
+      </div>
+
+      <div class="concept-card">
+        <span class="concept-icon">Dispatcher</span>
+        <h3>CoroutineDispatcher</h3>
+        <p>Détermine sur quel thread ou pool de threads la coroutine s'exécute. Les quatre principaux : <code style="color:var(--accent-secondary);background:var(--accent-glow);padding:2px 6px;border-radius:3px;font-size:0.85em">Main</code>, <code style="color:var(--accent-secondary);background:var(--accent-glow);padding:2px 6px;border-radius:3px;font-size:0.85em">IO</code>, <code style="color:var(--accent-secondary);background:var(--accent-glow);padding:2px 6px;border-radius:3px;font-size:0.85em">Default</code>, <code style="color:var(--accent-secondary);background:var(--accent-glow);padding:2px 6px;border-radius:3px;font-size:0.85em">Unconfined</code>.</p>
+        <span class="concept-tag">NIVEAU INTERMÉDIAIRE</span>
+      </div>
+
+      <div class="concept-card">
+        <span class="concept-icon">Job</span>
+        <h3>Job & Structured Concurrency</h3>
+        <p>Un <code style="color:var(--accent-secondary);background:var(--accent-glow);padding:2px 6px;border-radius:3px;font-size:0.85em">Job</code> représente une coroutine en cours. La concurrence structurée garantit qu'aucune coroutine n'est perdue : une coroutine parent attend toujours ses enfants.</p>
+        <span class="concept-tag">NIVEAU INTERMÉDIAIRE</span>
+      </div>
+
+      <div class="concept-card">
+        <span class="concept-icon">Flow&lt;T&gt;</span>
+        <h3>Kotlin Flow</h3>
+        <p>Un flux de données froid et asynchrone. Contrairement aux séquences, les flows sont suspendables. Idéal pour les streams de données : réseau, base de données, UI events.</p>
+        <span class="concept-tag">NIVEAU INTERMÉDIAIRE</span>
+      </div>
+
+      <div class="concept-card">
+        <span class="concept-icon">Channel</span>
+        <h3>Channel</h3>
+        <p>Primitive de communication entre coroutines. Un channel est un pipe dans lequel on peut envoyer et recevoir des données de façon concurrente et sécurisée.</p>
+        <span class="concept-tag">NIVEAU AVANCÉ</span>
+      </div>
+
+      <div class="concept-card">
+        <span class="concept-icon">StateFlow</span>
+        <h3>StateFlow & SharedFlow</h3>
+        <p><code style="color:var(--accent-secondary);background:var(--accent-glow);padding:2px 6px;border-radius:3px;font-size:0.85em">StateFlow</code> est un flow chaud avec état partagé (parfait pour le ViewModel). <code style="color:var(--accent-secondary);background:var(--accent-glow);padding:2px 6px;border-radius:3px;font-size:0.85em">SharedFlow</code> permet le broadcast à plusieurs collecteurs.</p>
+        <span class="concept-tag">NIVEAU AVANCÉ</span>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- EXEMPLES CODE -->
+<section id="exemples">
+  <div class="code-section">
+    <div class="code-section-inner">
+      <div class="section-header">
+        <span class="section-tag">// Exemples pratiques</span>
+        <h2>Du code, pas du théorique</h2>
+        <p>Chaque exemple est progressif. Lisez le, copiez-le, modifiez-le.</p>
+      </div>
+
+      <!-- EXEMPLE 1 -->
+      <div class="code-lesson">
+        <div class="lesson-content">
+          <h3>1. Votre première coroutine</h3>
+          <p>On démarre avec le plus simple : lancer une coroutine, la suspendre avec <code style="color:var(--accent-secondary);background:var(--accent-glow);padding:2px 6px;border-radius:3px;font-size:0.85em">delay()</code>, et afficher un résultat.</p>
+          <div class="lesson-step">
+            <div class="step-num">1</div>
+            <p><code style="color:var(--accent-secondary);background:var(--accent-glow);padding:2px 6px;border-radius:3px;font-size:0.85em">runBlocking</code> crée un scope et bloque le thread courant — utile pour les tests et le <code style="color:var(--accent-secondary);background:var(--accent-glow);padding:2px 6px;border-radius:3px;font-size:0.85em">main()</code>.</p>
+          </div>
+          <div class="lesson-step">
+            <div class="step-num">2</div>
+            <p><code style="color:var(--accent-secondary);background:var(--accent-glow);padding:2px 6px;border-radius:3px;font-size:0.85em">launch</code> démarre une coroutine sans valeur de retour. Les coroutines s'exécutent en concurrence.</p>
+          </div>
+          <div class="lesson-step">
+            <div class="step-num">3</div>
+            <p><code style="color:var(--accent-secondary);background:var(--accent-glow);padding:2px 6px;border-radius:3px;font-size:0.85em">delay()</code> suspend la coroutine sans bloquer le thread — c'est la magie des coroutines.</p>
+          </div>
+        </div>
+        <div class="code-block">
+          <div class="code-header">
+            <div class="code-dots">
+              <div class="code-dot dot-red"></div>
+              <div class="code-dot dot-yellow"></div>
+              <div class="code-dot dot-green"></div>
+            </div>
+            <span class="code-filename">Main.kt</span>
+          </div>
+          <div class="code-body"><pre><span class="kw">import</span> kotlinx.coroutines.*
+
+<span class="kw">fun</span> <span class="fn">main</span>() = <span class="op">runBlocking</span> {
+
+    <span class="cm">// Lance une coroutine concurrente</span>
+    <span class="op">launch</span> {
+        <span class="op">delay</span>(<span class="num">1000L</span>)
+        println(<span class="str">"Monde ! (après 1 seconde)"</span>)
+    }
+
+    <span class="cm">// S'exécute immédiatement</span>
+    println(<span class="str">"Bonjour,"</span>)
+
+    <span class="cm">// runBlocking attend que tout soit fini</span>
+}
+
+<span class="cm">// Output :</span>
+<span class="cm">// Bonjour,</span>
+<span class="cm">// Monde ! (après 1 seconde)</span></pre></div>
+        </div>
+      </div>
+
+      <!-- EXEMPLE 2 -->
+      <div class="code-lesson reverse">
+        <div class="lesson-content">
+          <h3>2. async / await — résultats parallèles</h3>
+          <p>Lancer deux opérations en parallèle et récupérer leurs résultats. Sans coroutines, ce serait des callbacks imbriqués ou des futures complexes.</p>
+          <div class="lesson-step">
+            <div class="step-num">1</div>
+            <p><code style="color:var(--accent-secondary);background:var(--accent-glow);padding:2px 6px;border-radius:3px;font-size:0.85em">async { }</code> lance les deux appels réseau simultanément — pas l'un après l'autre.</p>
+          </div>
+          <div class="lesson-step">
+            <div class="step-num">2</div>
+            <p><code style="color:var(--accent-secondary);background:var(--accent-glow);padding:2px 6px;border-radius:3px;font-size:0.85em">await()</code> suspend la coroutine jusqu'à ce que le résultat soit disponible.</p>
+          </div>
+          <div class="lesson-step">
+            <div class="step-num">3</div>
+            <p>Durée totale ≈ max(T1, T2) au lieu de T1 + T2. C'est le gain de la parallélisation.</p>
+          </div>
+        </div>
+        <div class="code-block">
+          <div class="code-header">
+            <div class="code-dots">
+              <div class="code-dot dot-red"></div>
+              <div class="code-dot dot-yellow"></div>
+              <div class="code-dot dot-green"></div>
+            </div>
+            <span class="code-filename">Parallel.kt</span>
+          </div>
+          <div class="code-body"><pre><span class="kw">suspend fun</span> <span class="fn">fetchUser</span>(): <span class="tp">User</span> {
+    <span class="op">delay</span>(<span class="num">500L</span>) <span class="cm">// simule un appel réseau</span>
+    <span class="kw">return</span> <span class="tp">User</span>(<span class="str">"Alice"</span>)
+}
+
+<span class="kw">suspend fun</span> <span class="fn">fetchPosts</span>(): <span class="tp">List</span>&lt;<span class="tp">Post</span>&gt; {
+    <span class="op">delay</span>(<span class="num">800L</span>)
+    <span class="kw">return</span> listOf(<span class="tp">Post</span>(<span class="str">"Hello Kotlin"</span>))
+}
+
+<span class="kw">fun</span> <span class="fn">main</span>() = <span class="op">runBlocking</span> {
+
+    <span class="cm">// Les deux s'exécutent EN MÊME TEMPS</span>
+    <span class="kw">val</span> <span class="id">userDeferred</span> = <span class="op">async</span> { <span class="fn">fetchUser</span>() }
+    <span class="kw">val</span> <span class="id">postsDeferred</span> = <span class="op">async</span> { <span class="fn">fetchPosts</span>() }
+
+    <span class="cm">// On attend les deux résultats</span>
+    <span class="kw">val</span> <span class="id">user</span>  = <span class="id">userDeferred</span>.<span class="op">await</span>()
+    <span class="kw">val</span> <span class="id">posts</span> = <span class="id">postsDeferred</span>.<span class="op">await</span>()
+
+    println(<span class="str">"${user.name} a ${posts.size} post(s)"</span>)
+    <span class="cm">// Durée totale : ~800ms au lieu de 1300ms</span>
+}</pre></div>
+        </div>
+      </div>
+
+      <!-- EXEMPLE 3 -->
+      <div class="code-lesson">
+        <div class="lesson-content">
+          <h3>3. Les Dispatchers</h3>
+          <p>Chaque dispatcher oriente la coroutine vers un type de thread adapté. C'est l'un des concepts les plus importants pour la performance.</p>
+          <div class="lesson-step">
+            <div class="step-num">IO</div>
+            <p>Pour les opérations I/O bloquantes : réseau, fichiers, base de données. Pool extensible jusqu'à 64 threads.</p>
+          </div>
+          <div class="lesson-step">
+            <div class="step-num">CPU</div>
+            <p><code style="color:var(--accent-secondary);background:var(--accent-glow);padding:2px 6px;border-radius:3px;font-size:0.85em">Default</code> pour les calculs intensifs. Pool limité au nombre de cœurs CPU.</p>
+          </div>
+          <div class="lesson-step">
+            <div class="step-num">UI</div>
+            <p><code style="color:var(--accent-secondary);background:var(--accent-glow);padding:2px 6px;border-radius:3px;font-size:0.85em">Main</code> pour Android/UI. Met à jour l'interface depuis le thread principal.</p>
+          </div>
+        </div>
+        <div class="code-block">
+          <div class="code-header">
+            <div class="code-dots">
+              <div class="code-dot dot-red"></div>
+              <div class="code-dot dot-yellow"></div>
+              <div class="code-dot dot-green"></div>
+            </div>
+            <span class="code-filename">Dispatchers.kt</span>
+          </div>
+          <div class="code-body"><pre><span class="kw">import</span> kotlinx.coroutines.*
+
+<span class="kw">fun</span> <span class="fn">main</span>() = <span class="op">runBlocking</span> {
+
+    <span class="cm">// Réseau / BDD → Dispatchers.IO</span>
+    <span class="kw">val</span> <span class="id">data</span> = <span class="op">withContext</span>(<span class="tp">Dispatchers</span>.IO) {
+        println(<span class="str">"Thread: ${Thread.currentThread().name}"</span>)
+        <span class="fn">fetchFromNetwork</span>()
+    }
+
+    <span class="cm">// Calcul CPU intensif → Dispatchers.Default</span>
+    <span class="kw">val</span> <span class="id">result</span> = <span class="op">withContext</span>(<span class="tp">Dispatchers</span>.Default) {
+        println(<span class="str">"Thread: ${Thread.currentThread().name}"</span>)
+        <span class="fn">heavyComputation</span>(data)
+    }
+
+    <span class="cm">// Interface utilisateur → Dispatchers.Main</span>
+    <span class="op">withContext</span>(<span class="tp">Dispatchers</span>.Main) {
+        <span class="fn">updateUI</span>(result)
+    }
+}
+
+<span class="cm">// withContext change le dispatcher sans créer</span>
+<span class="cm">// de nouvelle coroutine — c'est efficace !</span></pre></div>
+        </div>
+      </div>
+
+      <!-- EXEMPLE 4 -->
+      <div class="code-lesson reverse">
+        <div class="lesson-content">
+          <h3>4. Flow — streams asynchrones</h3>
+          <p>Un Flow émet plusieurs valeurs dans le temps. Pensez-y comme une séquence asynchrone. Fondamental pour les apps réactives.</p>
+          <div class="lesson-step">
+            <div class="step-num">1</div>
+            <p>Un flow est <strong style="color:var(--accent-secondary)">froid</strong> : le code dans <code style="color:var(--accent-secondary);background:var(--accent-glow);padding:2px 6px;border-radius:3px;font-size:0.85em">flow { }</code> ne s'exécute que quand on <code style="color:var(--accent-secondary);background:var(--accent-glow);padding:2px 6px;border-radius:3px;font-size:0.85em">collect</code>.</p>
+          </div>
+          <div class="lesson-step">
+            <div class="step-num">2</div>
+            <p>Les opérateurs comme <code style="color:var(--accent-secondary);background:var(--accent-glow);padding:2px 6px;border-radius:3px;font-size:0.85em">map</code>, <code style="color:var(--accent-secondary);background:var(--accent-glow);padding:2px 6px;border-radius:3px;font-size:0.85em">filter</code>, <code style="color:var(--accent-secondary);background:var(--accent-glow);padding:2px 6px;border-radius:3px;font-size:0.85em">flatMap</code> transforment le flow sans l'exécuter.</p>
+          </div>
+          <div class="lesson-step">
+            <div class="step-num">3</div>
+            <p><code style="color:var(--accent-secondary);background:var(--accent-glow);padding:2px 6px;border-radius:3px;font-size:0.85em">catch</code> intercepte les exceptions dans le flow sans interrompre le collecteur.</p>
+          </div>
+        </div>
+        <div class="code-block">
+          <div class="code-header">
+            <div class="code-dots">
+              <div class="code-dot dot-red"></div>
+              <div class="code-dot dot-yellow"></div>
+              <div class="code-dot dot-green"></div>
+            </div>
+            <span class="code-filename">Flows.kt</span>
+          </div>
+          <div class="code-body"><pre><span class="kw">import</span> kotlinx.coroutines.flow.*
+
+<span class="cm">// Crée un flow qui émet 1, 2, 3 avec délai</span>
+<span class="kw">fun</span> <span class="fn">numberFlow</span>(): <span class="tp">Flow</span>&lt;<span class="tp">Int</span>&gt; = flow {
+    <span class="kw">for</span> (i <span class="kw">in</span> <span class="num">1</span>..<span class="num">3</span>) {
+        <span class="op">delay</span>(<span class="num">300L</span>)
+        emit(i) <span class="cm">// émet une valeur</span>
+    }
+}
+
+<span class="kw">fun</span> <span class="fn">main</span>() = <span class="op">runBlocking</span> {
+
+    <span class="fn">numberFlow</span>()
+        .map { <span class="id">n</span> -&gt; n * n } <span class="cm">// 1, 4, 9</span>
+        .filter { <span class="id">n</span> -&gt; n &gt; <span class="num">1</span> } <span class="cm">// 4, 9</span>
+        .catch { <span class="id">e</span> -&gt;
+            println(<span class="str">"Erreur: $e"</span>)
+        }
+        .collect { <span class="id">value</span> -&gt;
+            println(<span class="str">"Reçu: $value"</span>)
+        }
+}
+
+<span class="cm">// Output :</span>
+<span class="cm">// Reçu: 4</span>
+<span class="cm">// Reçu: 9</span></pre></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ROADMAP -->
+<section id="roadmap">
+  <div class="roadmap">
+    <div class="section-header">
+      <span class="section-tag">// Plan d'apprentissage</span>
+      <h2>Votre roadmap vers l'expertise</h2>
+      <p>Une progression structurée en 5 étapes. Ne sautez pas les étapes — chacune construit sur la précédente.</p>
+    </div>
+    <div class="roadmap-track">
+
+      <div class="roadmap-item">
+        <div class="roadmap-dot done"><span>✓</span></div>
+        <span class="roadmap-level">ÉTAPE 01 — DÉBUTANT</span>
+        <h4>Les bases du asynchrone en Kotlin</h4>
+        <p>Comprendre pourquoi le code synchrone bloque, ce qu'est un thread, et pourquoi les coroutines sont une meilleure solution que les threads classiques et les callbacks.</p>
+        <div class="roadmap-tags">
+          <span class="roadmap-tag">suspend fun</span>
+          <span class="roadmap-tag">runBlocking</span>
+          <span class="roadmap-tag">launch</span>
+          <span class="roadmap-tag">delay()</span>
+          <span class="roadmap-tag">Job</span>
+        </div>
+      </div>
+
+      <div class="roadmap-item">
+        <div class="roadmap-dot done"><span>2</span></div>
+        <span class="roadmap-level">ÉTAPE 02 — DÉBUTANT+</span>
+        <h4>Scopes, contextes et gestion de vie</h4>
+        <p>Apprendre la concurrence structurée : comment les coroutines parentes et enfants sont liées, comment annuler proprement, et comment gérer les exceptions sans perdre des coroutines.</p>
+        <div class="roadmap-tags">
+          <span class="roadmap-tag">CoroutineScope</span>
+          <span class="roadmap-tag">async / await</span>
+          <span class="roadmap-tag">SupervisorJob</span>
+          <span class="roadmap-tag">CoroutineExceptionHandler</span>
+          <span class="roadmap-tag">cancel()</span>
+        </div>
+      </div>
+
+      <div class="roadmap-item">
+        <div class="roadmap-dot"><span>3</span></div>
+        <span class="roadmap-level">ÉTAPE 03 — INTERMÉDIAIRE</span>
+        <h4>Dispatchers et optimisation des threads</h4>
+        <p>Comprendre quand utiliser IO vs Default vs Main. Apprendre à créer des dispatchers personnalisés et à éviter les pièges de performance courants (blocking calls, thread starvation).</p>
+        <div class="roadmap-tags">
+          <span class="roadmap-tag">Dispatchers.IO</span>
+          <span class="roadmap-tag">withContext</span>
+          <span class="roadmap-tag">newSingleThreadContext</span>
+          <span class="roadmap-tag">limitedParallelism</span>
+        </div>
+      </div>
+
+      <div class="roadmap-item">
+        <div class="roadmap-dot"><span>4</span></div>
+        <span class="roadmap-level">ÉTAPE 04 — INTERMÉDIAIRE+</span>
+        <h4>Kotlin Flow — programmation réactive</h4>
+        <p>Maîtriser les flows froids et chauds. Apprendre les opérateurs essentiels (map, flatMap, combine, zip) et les patterns réactifs pour des apps Android ou backend robustes.</p>
+        <div class="roadmap-tags">
+          <span class="roadmap-tag">Flow</span>
+          <span class="roadmap-tag">StateFlow</span>
+          <span class="roadmap-tag">SharedFlow</span>
+          <span class="roadmap-tag">combine()</span>
+          <span class="roadmap-tag">flatMapLatest</span>
+          <span class="roadmap-tag">debounce</span>
+        </div>
+      </div>
+
+      <div class="roadmap-item">
+        <div class="roadmap-dot"><span>5</span></div>
+        <span class="roadmap-level">ÉTAPE 05 — AVANCÉ</span>
+        <h4>Channels, sélection et patterns avancés</h4>
+        <p>Explorer les channels pour la communication inter-coroutines, le select pour la concurrence, les mutex pour la synchronisation, et les patterns d'architecture en production (Clean Architecture + Coroutines).</p>
+        <div class="roadmap-tags">
+          <span class="roadmap-tag">Channel</span>
+          <span class="roadmap-tag">select</span>
+          <span class="roadmap-tag">Mutex</span>
+          <span class="roadmap-tag">Semaphore</span>
+          <span class="roadmap-tag">actor()</span>
+          <span class="roadmap-tag">TestCoroutineScheduler</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- CHEATSHEET -->
+<section id="cheatsheet">
+  <div class="cheatsheet">
+    <div class="cheatsheet-inner">
+      <div class="section-header">
+        <span class="section-tag">// Référence rapide</span>
+        <h2>Cheatsheet coroutines</h2>
+        <p>Tout ce dont vous avez besoin en un coup d'œil. Gardez cette page en favori.</p>
+      </div>
+      <div class="cheatsheet-grid">
+
+        <div class="cheat-card">
+          <div class="cheat-card-header">// Builders</div>
+          <pre><span class="cm">// Fire & forget</span>
+<span class="op">launch</span> { doWork() }
+
+<span class="cm">// Avec résultat</span>
+<span class="kw">val</span> d = <span class="op">async</span> { compute() }
+<span class="kw">val</span> r = d.<span class="op">await</span>()
+
+<span class="cm">// Bloque le thread (main/test)</span>
+<span class="op">runBlocking</span> { ... }
+
+<span class="cm">// Scope global (à éviter en prod)</span>
+<span class="tp">GlobalScope</span>.<span class="op">launch</span> { ... }</pre>
+        </div>
+
+        <div class="cheat-card">
+          <div class="cheat-card-header">// Dispatchers</div>
+          <pre><span class="cm">// UI / Main thread</span>
+<span class="tp">Dispatchers</span>.Main
+
+<span class="cm">// Réseau, BDD, fichiers</span>
+<span class="tp">Dispatchers</span>.IO
+
+<span class="cm">// Calcul CPU intensif</span>
+<span class="tp">Dispatchers</span>.Default
+
+<span class="cm">// Changer de dispatcher</span>
+<span class="op">withContext</span>(<span class="tp">Dispatchers</span>.IO) {
+    fetchData()
+}</pre>
+        </div>
+
+        <div class="cheat-card">
+          <div class="cheat-card-header">// Gestion de vie</div>
+          <pre><span class="cm">// Annuler une coroutine</span>
+<span class="kw">val</span> job = <span class="op">launch</span> { ... }
+job.cancel()
+
+<span class="cm">// Attendre la fin</span>
+job.join()
+
+<span class="cm">// Vérifier l'annulation</span>
+<span class="kw">if</span> (!isActive) <span class="kw">return</span>@launch
+
+<span class="cm">// Timeout</span>
+<span class="op">withTimeout</span>(<span class="num">3000L</span>) {
+    fetchData()
+}</pre>
+        </div>
+
+        <div class="cheat-card">
+          <div class="cheat-card-header">// Flow essentiels</div>
+          <pre><span class="cm">// Créer un flow</span>
+<span class="kw">val</span> f: <span class="tp">Flow</span>&lt;<span class="tp">Int</span>&gt; = flow {
+    emit(<span class="num">1</span>); emit(<span class="num">2</span>)
+}
+
+<span class="cm">// Opérateurs</span>
+f.map { it * <span class="num">2</span> }
+ .filter { it &gt; <span class="num">2</span> }
+ .catch { e -&gt; ... }
+ .collect { v -&gt; println(v) }
+
+<span class="cm">// Depuis une liste</span>
+listOf(<span class="num">1</span>,<span class="num">2</span>,<span class="num">3</span>).asFlow()</pre>
+        </div>
+
+        <div class="cheat-card">
+          <div class="cheat-card-header">// StateFlow & SharedFlow</div>
+          <pre><span class="cm">// StateFlow (ViewModel)</span>
+<span class="kw">val</span> _state = <span class="tp">MutableStateFlow</span>(<span class="num">0</span>)
+<span class="kw">val</span>  state: <span class="tp">StateFlow</span>&lt;<span class="tp">Int</span>&gt; = _state
+_state.value = <span class="num">42</span>
+
+<span class="cm">// SharedFlow (événements)</span>
+<span class="kw">val</span> events = <span class="tp">MutableSharedFlow</span>&lt;<span class="tp">Event</span>&gt;()
+<span class="op">launch</span> { events.emit(event) }
+<span class="op">launch</span> { events.collect { ... } }</pre>
+        </div>
+
+        <div class="cheat-card">
+          <div class="cheat-card-header">// Gestion des erreurs</div>
+          <pre><span class="cm">// try/catch classique</span>
+<span class="op">launch</span> {
+    <span class="kw">try</span> {
+        riskyCall()
+    } <span class="kw">catch</span> (e: <span class="tp">Exception</span>) {
+        handleError(e)
+    }
+}
+
+<span class="cm">// Handler global</span>
+<span class="kw">val</span> handler = <span class="tp">CoroutineExceptionHandler</span> {
+    _, e -&gt; log(e)
+}
+<span class="op">launch</span>(handler) { ... }</pre>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq">
+  <div class="faq">
+    <div class="section-header">
+      <span class="section-tag">// Questions fréquentes</span>
+      <h2>FAQ</h2>
+      <p>Les questions que tout le monde pose en apprenant les coroutines.</p>
+    </div>
+
+    <div class="faq-item open">
+      <div class="faq-q">Quelle est la différence entre launch et async ?</div>
+      <div class="faq-a">
+        <code>launch</code> démarre une coroutine et retourne un <code>Job</code> — il n'y a pas de valeur de retour utile. C'est parfait pour les effets de bord (appeler une API, écrire en BDD, loguer). <code>async</code> retourne un <code>Deferred&lt;T&gt;</code> que vous devez attendre avec <code>await()</code> pour récupérer la valeur. Règle simple : si vous avez besoin d'un résultat, utilisez <code>async</code>. Sinon, utilisez <code>launch</code>.
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-q">Quand utiliser GlobalScope.launch vs CoroutineScope ?</div>
+      <div class="faq-a">
+        Évitez <code>GlobalScope</code> en production. Il vit tant que l'application vit, ce qui cause des fuites mémoire. Préférez toujours un <code>CoroutineScope</code> lié au cycle de vie : <code>viewModelScope</code> dans un ViewModel Android, <code>lifecycleScope</code> dans un Fragment, ou un scope custom avec <code>CoroutineScope(Job())</code> que vous annulez manuellement.
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-q">Qu'est-ce que la concurrence structurée ?</div>
+      <div class="faq-a">
+        C'est le principe fondamental des coroutines Kotlin : toute coroutine doit avoir un parent, et un parent attend toujours ses enfants. Si le parent est annulé, tous les enfants le sont aussi. Cela garantit qu'aucune coroutine ne peut "fuir" — elle est soit terminée, soit liée à un scope qui la contrôle.
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-q">Flow froid vs Flow chaud — c'est quoi la différence ?</div>
+      <div class="faq-a">
+        Un flow <strong style="color:var(--accent-secondary)">froid</strong> (créé avec <code>flow { }</code>) ne produit rien tant qu'il n'y a pas de collecteur. Chaque appel à <code>collect</code> repart du début. Un flow <strong style="color:var(--accent-secondary)">chaud</strong> (<code>StateFlow</code>, <code>SharedFlow</code>) est toujours actif, peut avoir plusieurs collecteurs simultanés, et son état existe indépendamment des collecteurs.
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-q">Comment tester du code avec des coroutines ?</div>
+      <div class="faq-a">
+        Ajoutez la dépendance <code>kotlinx-coroutines-test</code>. Utilisez <code>runTest { }</code> au lieu de <code>runBlocking</code> — il avance automatiquement le temps virtuel. Pour les flows, utilisez <code>turbine</code> (library externe) ou <code>flow.test { }</code>. Injectez toujours vos dispatchers pour pouvoir les remplacer par <code>StandardTestDispatcher</code> dans les tests.
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-q">suspend fun ou Flow — lequel choisir ?</div>
+      <div class="faq-a">
+        Utilisez <code>suspend fun</code> quand votre opération retourne <strong style="color:var(--accent-secondary)">une seule valeur</strong> (appel réseau, insertion BDD). Utilisez <code>Flow</code> quand vous avez <strong style="color:var(--accent-secondary)">plusieurs valeurs dans le temps</strong> : un stream de messages, des updates de localisation, des changements de base de données en temps réel, des résultats paginés.
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <h2>Prêt à devenir<br><span>expert coroutines</span> ?</h2>
+  <p>La documentation officielle Kotlin et les exercices pratiques sont vos meilleurs alliés pour aller plus loin.</p>
+  <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap">
+    <a href="https://kotlinlang.org/docs/coroutines-overview.html" class="btn-primary">Documentation officielle</a>
+    <a href="https://play.kotlinlang.org/hands-on/Introduction%20to%20Coroutines%20and%20Channels/01_Introduction" class="btn-secondary">Hands-on Lab interactif</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">kotlin.coroutines</div>
+  <div>Guide d'apprentissage progressif — de débutant à expert</div>
+  <div>kotlinx.coroutines 1.8+</div>
+</footer>
+
+<script>
+  // FAQ toggle
+  document.querySelectorAll('.faq-q').forEach(q => {
+    q.addEventListener('click', () => {
+      const item = q.parentElement;
+      const wasOpen = item.classList.contains('open');
+      document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+      if (!wasOpen) item.classList.add('open');
+    });
+  });
+
+  // Scroll animations
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.style.opacity = '1';
+        e.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.concept-card, .roadmap-item, .cheat-card, .code-lesson').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(24px)';
+    el.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+    observer.observe(el);
+  });
+</script>
+</body>
+</html>
